@@ -1,0 +1,30 @@
+name: Yang2025 unit regression
+on:
+  push:
+    branches:
+      - fix/yang2025-units-1422-current
+    paths:
+      - "moabb/datasets/yang2025.py"
+      - "moabb/tests/test_dataset_fixes.py"
+      - ".github/workflows/yang2025-unit-regression.yml"
+  pull_request:
+    paths:
+      - "moabb/datasets/yang2025.py"
+      - "moabb/tests/test_dataset_fixes.py"
+      - ".github/workflows/yang2025-unit-regression.yml"
+  workflow_dispatch:
+jobs:
+  targeted:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+        with:
+          python-version: "3.12"
+          enable-cache: true
+      - name: Install MOABB test dependencies
+        run: uv pip install -e ".[tests]"
+      - name: Run Yang2025 unit-scaling regression
+        run: pytest -q moabb/tests/test_dataset_fixes.py::test_yang2025_scales_only_unrecognized_signal_units
+      - name: Run dataset-fix regression suite
+        run: pytest -q moabb/tests/test_dataset_fixes.py
